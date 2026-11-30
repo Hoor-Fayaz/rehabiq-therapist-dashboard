@@ -1,0 +1,305 @@
+import { ExerciseDefinition } from '../types';
+
+/**
+ * The 12 Approved Exercises strictly matching Table 7.1 (page 8) of the RehabIQ FYP Proposal
+ * and existing patient app constants/exercises.ts.
+ * 
+ * Grouped across:
+ * 1. Shoulder and upper body (Exercises 1-4)
+ * 2. Hip and lower limb (Exercises 5-9)
+ * 3. Back and trunk (Exercises 10-12)
+ */
+export const APPROVED_12_EXERCISES: ExerciseDefinition[] = [
+  {
+    exercise_id: 1,
+    name: 'Shoulder Abduction',
+    name_ur: 'کندھے کو سائیڈ سے اوپر اٹھانا (شولڈر ایبڈکشن)',
+    target_area: 'Shoulder and upper body',
+    typical_context:
+      'Frozen shoulder (adhesive capsulitis); shoulder stiffness; reduced shoulder range of motion',
+    candidate_dataset: 'MobiPhysio [7] — exercise video.',
+    capture_view: 'Frontal',
+    recommended_camera_setup: 'Frontal; keep both shoulders, elbows and wrists visible.',
+    required_joints: [
+      'left_shoulder',
+      'right_shoulder',
+      'left_elbow',
+      'right_elbow',
+      'left_wrist',
+      'right_wrist',
+    ],
+    default_target_range: 90,
+    default_sets: 3,
+    default_reps: 12,
+    instructions_en: 'Stand upright facing the camera and raise your arm sideways to shoulder height.',
+    instructions_ur: 'کیمرے کے سامنے سیدھے کھڑے ہوں اور بازو کو سائیڈ سے کندھے کی اونچائی تک اٹھائیں۔',
+  },
+  {
+    exercise_id: 2,
+    name: 'Shoulder External Rotation',
+    name_ur: 'کندھے کی بیرونی گردش (شولڈر ایکسٹرنل روٹیشن)',
+    target_area: 'Shoulder and upper body',
+    typical_context:
+      'Rotator cuff disorders; shoulder stiffness; reduced external rotation',
+    candidate_dataset: 'MobiPhysio [7] — exercise video.',
+    capture_view: 'Frontal or slight oblique',
+    recommended_camera_setup:
+      'Frontal or slight oblique; keep upper arms and forearms visible.',
+    required_joints: [
+      'left_shoulder',
+      'right_shoulder',
+      'left_elbow',
+      'right_elbow',
+      'left_wrist',
+      'right_wrist',
+    ],
+    default_target_range: 60,
+    default_sets: 3,
+    default_reps: 10,
+    instructions_en: 'Keep your elbow bent at 90 degrees close to your side and rotate your forearm outward.',
+    instructions_ur: 'کہنی کو 90 درجے پر موڑ کر جسم کے قریب رکھیں اور کلائی کو باہر کی طرف گھمائیں۔',
+  },
+  {
+    exercise_id: 3,
+    name: 'Shoulder Circumduction',
+    name_ur: 'کندھے کی گول حرکت (شولڈر سرکمڈکشن)',
+    target_area: 'Shoulder and upper body',
+    typical_context:
+      'Frozen shoulder; shoulder stiffness; restricted shoulder movement',
+    candidate_dataset: 'MobiPhysio [7] — exercise video.',
+    capture_view: 'Frontal',
+    recommended_camera_setup:
+      'Frontal; frame head to waist with both arms unobstructed.',
+    required_joints: [
+      'nose',
+      'left_shoulder',
+      'right_shoulder',
+      'left_elbow',
+      'right_elbow',
+      'left_wrist',
+      'right_wrist',
+      'left_hip',
+      'right_hip',
+    ],
+    default_target_range: 110,
+    default_sets: 2,
+    default_reps: 10,
+    instructions_en: 'Perform controlled circular shoulder motions keeping both arms unobstructed.',
+    instructions_ur: 'دونوں بازو واضح رکھتے ہوئے کندھے کو آہستہ اور متوازن گول دائرے میں گھمائیں۔',
+  },
+  {
+    exercise_id: 4,
+    name: 'Arm Raising',
+    name_ur: 'بازو اوپر اٹھانا (آرم ریزنگ)',
+    target_area: 'Shoulder and upper body',
+    typical_context:
+      'Rotator cuff disorders; shoulder pain; difficulty raising the arm',
+    candidate_dataset: 'KIMORE [20]',
+    capture_view: 'Frontal',
+    recommended_camera_setup:
+      'Frontal; include head, shoulders, elbows and hands.',
+    required_joints: [
+      'nose',
+      'left_shoulder',
+      'right_shoulder',
+      'left_elbow',
+      'right_elbow',
+      'left_wrist',
+      'right_wrist',
+    ],
+    default_target_range: 160,
+    default_sets: 3,
+    default_reps: 10,
+    instructions_en: 'Raise your arm straight forward and up overhead in a smooth motion.',
+    instructions_ur: 'بازو کو سامنے سے سیدھا سر کے اوپر تک اٹھائیں اور کنٹرول کے ساتھ واپس لائیں۔',
+  },
+  {
+    exercise_id: 5,
+    name: 'Hip Flexion',
+    name_ur: 'کولہے کا آگے کی طرف جھکاؤ یا گھٹنا اٹھانا (ہپ فلیکشن)',
+    target_area: 'Hip and lower limb',
+    typical_context:
+      'Hip osteoarthritis; hip stiffness; restricted hip movement',
+    candidate_dataset: 'MobiPhysio [7] — exercise video.',
+    capture_view: 'Side view',
+    recommended_camera_setup:
+      'Side view; include trunk, hip, knee and foot.',
+    required_joints: [
+      'left_shoulder',
+      'left_hip',
+      'left_knee',
+      'left_ankle',
+    ],
+    default_target_range: 90,
+    default_sets: 3,
+    default_reps: 10,
+    instructions_en: 'Stand in side view and raise your knee up toward hip level while keeping your torso upright.',
+    instructions_ur: 'سائیڈ کیمرے کے سامنے کھڑے ہو کر گھٹنا کولہے کی اونچائی تک اٹھائیں اور کمر سیدھی رکھیں۔',
+  },
+  {
+    exercise_id: 6,
+    name: 'Leg Abduction',
+    name_ur: 'ٹانگ کو باہر کی طرف اٹھانا (سٹینڈنگ ہپ ایبڈکشن)',
+    target_area: 'Hip and lower limb',
+    typical_context:
+      'Hip abductor weakness; hip osteoarthritis; reduced pelvic stability',
+    candidate_dataset: 'REHAB24-6 [6] — exercise video.',
+    capture_view: 'Frontal',
+    recommended_camera_setup:
+      'Frontal; include pelvis and both legs/feet.',
+    required_joints: [
+      'left_hip',
+      'right_hip',
+      'left_knee',
+      'right_knee',
+      'left_ankle',
+      'right_ankle',
+    ],
+    default_target_range: 45,
+    default_sets: 3,
+    default_reps: 12,
+    instructions_en: 'Stand facing the camera and lift one leg outward to the side without leaning your torso.',
+    instructions_ur: 'کیمرے کے سامنے کھڑے ہوں اور ٹانگ کو سائیڈ پر اٹھائیں بغیر دھڑ کو جھکائے۔',
+  },
+  {
+    exercise_id: 7,
+    name: 'Squat',
+    name_ur: 'اسکواٹ (بیٹھنے اور اٹھنے کی ورزش)',
+    target_area: 'Hip and lower limb',
+    typical_context:
+      'Knee osteoarthritis; lower-limb weakness; functional mobility limitations',
+    candidate_dataset: 'REHAB24-6 [6] — exercise video.',
+    capture_view: 'Side or front-oblique',
+    recommended_camera_setup:
+      'Side or front-oblique; keep head, hips, knees and feet in frame.',
+    required_joints: [
+      'left_hip',
+      'right_hip',
+      'left_knee',
+      'right_knee',
+      'left_ankle',
+      'right_ankle',
+    ],
+    default_target_range: 90,
+    default_sets: 3,
+    default_reps: 10,
+    instructions_en: 'Bend your knees and lower your hips as if sitting into a chair, then return to standing.',
+    instructions_ur: 'گھٹنوں کو موڑ کر کرسی پر بیٹھنے کے انداز میں نیچے آئیں اور پھر سیدھے کھڑے ہوں۔',
+  },
+  {
+    exercise_id: 8,
+    name: 'Seated Knee Flexion/Extension',
+    name_ur: 'بیٹھ کر گھٹنا سیدھا کرنا اور موڑنا (نی ایکسٹینشن)',
+    target_area: 'Hip and lower limb',
+    typical_context:
+      'Knee osteoarthritis; knee stiffness; recovery after knee replacement',
+    candidate_dataset: '3D-HPE',
+    capture_view: 'Side view',
+    recommended_camera_setup:
+      'Side view for project recordings; keep hip, knee and ankle visible.',
+    required_joints: [
+      'left_hip',
+      'left_knee',
+      'left_ankle',
+    ],
+    default_target_range: 170,
+    default_sets: 3,
+    default_reps: 12,
+    instructions_en: 'Sit upright on a stable chair and extend your lower leg forward until the knee is nearly straight.',
+    instructions_ur: 'کرسی پر سیدھے بیٹھیں اور ٹانگ کو سامنے سیدھا پھیلائیں پھر آرام سے واپس موڑیں۔',
+  },
+  {
+    exercise_id: 9,
+    name: 'Forward Lunge',
+    name_ur: 'فارورڈ لنج (آگے قدم بڑھا کر گھٹنا موڑنا)',
+    target_area: 'Hip and lower limb',
+    typical_context:
+      'Knee or hip osteoarthritis; lower-limb weakness; impaired functional movement',
+    candidate_dataset: 'ExeCheck [21]',
+    capture_view: 'Side or front-oblique',
+    recommended_camera_setup:
+      'Side or front-oblique; full body and both feet visible.',
+    required_joints: [
+      'left_hip',
+      'right_hip',
+      'left_knee',
+      'right_knee',
+      'left_ankle',
+      'right_ankle',
+    ],
+    default_target_range: 90,
+    default_sets: 2,
+    default_reps: 8,
+    instructions_en: 'Step one foot forward and lower your body until both knees bend toward 90 degrees.',
+    instructions_ur: 'ایک پاؤں آگے بڑھائیں اور دونوں گھٹنوں کو 90 درجے پر موڑتے ہوئے نیچے آئیں۔',
+  },
+  {
+    exercise_id: 10,
+    name: 'Lumbar Flexion',
+    name_ur: 'کمر کا آگے جھکاؤ (لمبر فلیکشن)',
+    target_area: 'Back and trunk',
+    typical_context:
+      'Nonspecific low back pain; lumbar stiffness; reduced trunk flexion',
+    candidate_dataset: 'MobiPhysio [7] — exercise video.',
+    capture_view: 'Side view',
+    recommended_camera_setup:
+      'Side view; include shoulders, hips and pelvis.',
+    required_joints: [
+      'left_shoulder',
+      'left_hip',
+      'left_knee',
+      'left_ankle',
+    ],
+    default_target_range: 60,
+    default_sets: 2,
+    default_reps: 10,
+    instructions_en: 'Stand sideways to camera, gently bend forward at the hips and lower back within comfortable range.',
+    instructions_ur: 'کیمرے کے سائیڈ پر کھڑے ہوں اور کمر کو آرام دہ حد تک آگے کی طرف جھکائیں۔',
+  },
+  {
+    exercise_id: 11,
+    name: 'Trunk Lateral Bending',
+    name_ur: 'دھڑ کا سائیڈ پر جھکاؤ (ٹرنک لیٹرل بینڈنگ)',
+    target_area: 'Back and trunk',
+    typical_context:
+      'Low back pain; trunk stiffness; restricted side-bending',
+    candidate_dataset: 'KIMORE [20]',
+    capture_view: 'Frontal',
+    recommended_camera_setup:
+      'Frontal; keep shoulders, pelvis and both sides of trunk visible.',
+    required_joints: [
+      'left_shoulder',
+      'right_shoulder',
+      'left_hip',
+      'right_hip',
+    ],
+    default_target_range: 30,
+    default_sets: 2,
+    default_reps: 10,
+    instructions_en: 'Stand facing camera with hands at your sides, gently bend your trunk directly to one side.',
+    instructions_ur: 'کیمرے کے سامنے کھڑے ہوں اور دھڑ کو آہستہ سے ایک طرف جھکائیں، آگے مت جھکیں۔',
+  },
+  {
+    exercise_id: 12,
+    name: 'Trunk Rotation',
+    name_ur: 'دھڑ کی گردش (ٹرنک روٹیشن)',
+    target_area: 'Back and trunk',
+    typical_context:
+      'Low back pain; thoracolumbar stiffness; restricted trunk rotation',
+    candidate_dataset: 'KIMORE [20]',
+    capture_view: 'Frontal or slight oblique',
+    recommended_camera_setup:
+      'Frontal or slight oblique; include shoulders and pelvis.',
+    required_joints: [
+      'left_shoulder',
+      'right_shoulder',
+      'left_hip',
+      'right_hip',
+    ],
+    default_target_range: 40,
+    default_sets: 2,
+    default_reps: 10,
+    instructions_en: 'Stand with arms crossed on your chest and smoothly rotate your upper body while keeping hips forward.',
+    instructions_ur: 'بازو سینے پر باندھ کر دھڑ کو گھمائیں جبکہ کولہے سامنے کی طرف سیدھے رہیں۔',
+  },
+];
