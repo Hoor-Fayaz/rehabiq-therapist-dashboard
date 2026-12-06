@@ -7,6 +7,7 @@ export interface LoginResponse {
   token_type: string;
   role: string;
   user: TherapistProfile;
+  therapist?: TherapistProfile | null;
 }
 
 export const authService = {
@@ -34,9 +35,19 @@ export const authService = {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
+    const profile = res.therapist || res.user;
+    if (res.role !== 'therapist' || !profile) {
+      apiClient.setToken(null);
+      throw new Error('Access denied: therapist credentials are required for this portal.');
+    }
     apiClient.setToken(res.access_token);
-    localStorage.setItem('rehabiq_therapist_user', JSON.stringify(res.user));
-    return res;
+    if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+      localStorage.setItem('rehabiq_therapist_user', JSON.stringify(profile));
+    }
+    return {
+      ...res,
+      user: profile,
+    };
   },
 
   logout(): void {
@@ -48,8 +59,11 @@ export const authService = {
 
   getCurrentUser(): TherapistProfile | null {
     if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+      if (!USE_MOCK && !apiClient.getToken()) {
+        return null;
+      }
       const stored = localStorage.getItem('rehabiq_therapist_user');
-      if (stored) {
+      if (stored && stored !== 'undefined') {
         try {
           return JSON.parse(stored);
         } catch {

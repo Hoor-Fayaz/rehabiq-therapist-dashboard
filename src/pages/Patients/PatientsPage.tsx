@@ -5,6 +5,7 @@ import { Card } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { Sparkline } from '../../components/common/Sparkline';
+import { AddPatientModal } from '../../components/patients/AddPatientModal';
 import { patientService } from '../../services/patientService';
 import { Patient } from '../../types';
 
@@ -13,6 +14,7 @@ export const PatientsPage: React.FC = () => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [loading, setLoading] = useState(true);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -57,11 +59,23 @@ export const PatientsPage: React.FC = () => {
           variant="primary"
           size="md"
           icon={<UserPlus className="w-4 h-4" />}
-          onClick={() => alert('New patient registration is managed by clinic administrator.')}
+          onClick={() => setIsAddModalOpen(true)}
         >
-          Assign Patient
+          Add New Patient
         </Button>
       </div>
+
+      <AddPatientModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onSuccess={() => {
+          loadPatients();
+        }}
+        onAssignExercises={(newPatient) => {
+          setIsAddModalOpen(false);
+          navigate(`/assignments?patientId=${encodeURIComponent(newPatient.patient_id)}`);
+        }}
+      />
 
       {/* Directory Card */}
       <Card className="space-y-5">

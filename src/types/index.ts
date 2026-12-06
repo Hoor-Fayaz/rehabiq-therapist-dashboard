@@ -20,6 +20,13 @@ export interface Patient {
   full_name: string;
   full_name_ur?: string;
   email: string;
+  age?: number;
+  gender?: string;
+  phone_number?: string;
+  medical_notes?: string;
+  emergency_contact?: string;
+  rehabilitation_goals?: string;
+  created_at?: string;
   condition: string;
   care_plan_duration: string;
   week_current: number;
@@ -37,6 +44,20 @@ export interface Patient {
   notes?: string;
 }
 
+export interface CreatePatientPayload {
+  full_name: string;
+  email: string;
+  password: string;
+  age: number;
+  gender: string;
+  condition: string;
+  phone_number?: string;
+  medical_notes?: string;
+  emergency_contact?: string;
+  rehabilitation_goals?: string;
+  preferred_language?: 'en' | 'ur';
+}
+
 export type ExerciseDomain = 'Shoulder and upper body' | 'Hip and lower limb' | 'Back and trunk';
 
 export interface ExerciseDefinition {
@@ -50,18 +71,30 @@ export interface ExerciseDefinition {
   recommended_camera_setup: string;
   required_joints: string[];
   default_target_range: number;
+  min_target_angle: number;
+  max_target_angle: number;
+  anatomical_angle_definition: string;
+  supports_side_selection: boolean;
   default_sets: number;
   default_reps: number;
   instructions_en: string;
   instructions_ur: string;
 }
 
+export type PrescribedLaterality = 'LEFT_ONLY' | 'RIGHT_ONLY' | 'BILATERAL';
+
 export interface ExerciseAssignment {
   assignment_id: string;
   patient_id: string;
   exercise_id: number;
   exercise_name: string;
+  laterality?: PrescribedLaterality | null;
   target_range: number;
+  default_target_angle?: number;
+  min_target_angle?: number;
+  max_target_angle?: number;
+  is_target_customized?: boolean;
+  target_angle_updated_at?: string | null;
   prescribed_sets: number;
   prescribed_reps: number;
   status: 'locked' | 'unlocked';
@@ -109,6 +142,7 @@ export interface ExerciseSession {
   assignment_id: string;
   exercise_id: number;
   exercise_name: string;
+  laterality?: PrescribedLaterality | null;
   started_at: string;
   completed_at?: string;
   duration_minutes: number;
@@ -136,6 +170,7 @@ export interface AIRecommendation {
   created_at: string;
   exercise_id: number;
   exercise_name: string;
+  laterality?: PrescribedLaterality | null;
   synopsis: string;
   prescribed_sets: number;
   prescribed_reps: number;

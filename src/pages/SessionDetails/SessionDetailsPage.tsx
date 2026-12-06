@@ -16,6 +16,7 @@ import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { SkeletonViewer } from '../../components/common/SkeletonViewer';
 import { sessionService } from '../../services/sessionService';
+import { apiClient, resolveApiUrl } from '../../services/api/apiClient';
 import { ExerciseSession } from '../../types';
 
 export const SessionDetailsPage: React.FC = () => {
@@ -65,8 +66,8 @@ export const SessionDetailsPage: React.FC = () => {
     if (!isPlaying) {
       if (session?.video_uri && session.video_uri.startsWith('/api')) {
         try {
-          const token = typeof window !== 'undefined' ? localStorage.getItem('rehabiq_token') : null;
-          const res = await fetch(session.video_uri, {
+          const token = apiClient.getToken();
+          const res = await fetch(resolveApiUrl(session.video_uri), {
             headers: token ? { Authorization: `Bearer ${token}` } : {},
           });
           if (!res.ok) {

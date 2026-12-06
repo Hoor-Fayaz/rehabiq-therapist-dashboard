@@ -1,15 +1,14 @@
 import { ExerciseDefinition } from '../types';
 
 /**
- * The 12 Approved Exercises strictly matching Table 7.1 (page 8) of the RehabIQ FYP Proposal
- * and existing patient app constants/exercises.ts.
- * 
- * Grouped across:
- * 1. Shoulder and upper body (Exercises 1-4)
- * 2. Hip and lower limb (Exercises 5-9)
- * 3. Back and trunk (Exercises 10-12)
+ * The 8 Supported RehabIQ Exercises with exercise-specific anatomical angle
+ * definitions, default targets, and clinically configurable limits.
+ *
+ * Supported IDs: 1, 2, 3, 5, 6, 7, 9, 10
+ * Removed exercises (4: Arm Raising, 8: Seated Knee Flexion/Extension,
+ * 11: Trunk Lateral Bending, 12: Trunk Rotation) are strictly excluded.
  */
-export const APPROVED_12_EXERCISES: ExerciseDefinition[] = [
+export const SUPPORTED_8_EXERCISES: ExerciseDefinition[] = [
   {
     exercise_id: 1,
     name: 'Shoulder Abduction',
@@ -29,6 +28,11 @@ export const APPROVED_12_EXERCISES: ExerciseDefinition[] = [
       'right_wrist',
     ],
     default_target_range: 90,
+    min_target_angle: 30,
+    max_target_angle: 150,
+    anatomical_angle_definition:
+      'Frontal-plane glenohumeral abduction angle between trunk axis and raised upper arm (0° arm at side, 90° horizontal).',
+    supports_side_selection: false,
     default_sets: 3,
     default_reps: 12,
     instructions_en: 'Stand upright facing the camera and raise your arm sideways to shoulder height.',
@@ -54,6 +58,11 @@ export const APPROVED_12_EXERCISES: ExerciseDefinition[] = [
       'right_wrist',
     ],
     default_target_range: 60,
+    min_target_angle: 20,
+    max_target_angle: 90,
+    anatomical_angle_definition:
+      'Outward forearm external rotation angle from neutral midline with elbow flexed ~90° at the side.',
+    supports_side_selection: true,
     default_sets: 3,
     default_reps: 10,
     instructions_en: 'Keep your elbow bent at 90 degrees close to your side and rotate your forearm outward.',
@@ -82,36 +91,15 @@ export const APPROVED_12_EXERCISES: ExerciseDefinition[] = [
       'right_hip',
     ],
     default_target_range: 110,
+    min_target_angle: 45,
+    max_target_angle: 160,
+    anatomical_angle_definition:
+      'Peak shoulder elevation angle reached through the controlled circular circumduction arc.',
+    supports_side_selection: true,
     default_sets: 2,
     default_reps: 10,
     instructions_en: 'Perform controlled circular shoulder motions keeping both arms unobstructed.',
     instructions_ur: 'دونوں بازو واضح رکھتے ہوئے کندھے کو آہستہ اور متوازن گول دائرے میں گھمائیں۔',
-  },
-  {
-    exercise_id: 4,
-    name: 'Arm Raising',
-    name_ur: 'بازو اوپر اٹھانا (آرم ریزنگ)',
-    target_area: 'Shoulder and upper body',
-    typical_context:
-      'Rotator cuff disorders; shoulder pain; difficulty raising the arm',
-    candidate_dataset: 'KIMORE [20]',
-    capture_view: 'Frontal',
-    recommended_camera_setup:
-      'Frontal; include head, shoulders, elbows and hands.',
-    required_joints: [
-      'nose',
-      'left_shoulder',
-      'right_shoulder',
-      'left_elbow',
-      'right_elbow',
-      'left_wrist',
-      'right_wrist',
-    ],
-    default_target_range: 160,
-    default_sets: 3,
-    default_reps: 10,
-    instructions_en: 'Raise your arm straight forward and up overhead in a smooth motion.',
-    instructions_ur: 'بازو کو سامنے سے سیدھا سر کے اوپر تک اٹھائیں اور کنٹرول کے ساتھ واپس لائیں۔',
   },
   {
     exercise_id: 5,
@@ -130,7 +118,12 @@ export const APPROVED_12_EXERCISES: ExerciseDefinition[] = [
       'left_knee',
       'left_ankle',
     ],
-    default_target_range: 90,
+    default_target_range: 85,
+    min_target_angle: 25,
+    max_target_angle: 120,
+    anatomical_angle_definition:
+      'Sagittal-plane hip flexion excursion angle of the thigh relative to the trunk axis (0° neutral, 90° thigh perpendicular).',
+    supports_side_selection: true,
     default_sets: 3,
     default_reps: 10,
     instructions_en: 'Stand in side view and raise your knee up toward hip level while keeping your torso upright.',
@@ -155,7 +148,12 @@ export const APPROVED_12_EXERCISES: ExerciseDefinition[] = [
       'left_ankle',
       'right_ankle',
     ],
-    default_target_range: 45,
+    default_target_range: 50,
+    min_target_angle: 15,
+    max_target_angle: 65,
+    anatomical_angle_definition:
+      'Frontal-plane standing hip abduction angle of the lifted leg away from the vertical plumb line (0° standing neutral).',
+    supports_side_selection: true,
     default_sets: 3,
     default_reps: 12,
     instructions_en: 'Stand facing the camera and lift one leg outward to the side without leaning your torso.',
@@ -181,32 +179,15 @@ export const APPROVED_12_EXERCISES: ExerciseDefinition[] = [
       'right_ankle',
     ],
     default_target_range: 90,
+    min_target_angle: 30,
+    max_target_angle: 120,
+    anatomical_angle_definition:
+      'Bilateral knee flexion excursion angle from full standing extension (0° straight legs, 90° thighs parallel).',
+    supports_side_selection: false,
     default_sets: 3,
     default_reps: 10,
     instructions_en: 'Bend your knees and lower your hips as if sitting into a chair, then return to standing.',
     instructions_ur: 'گھٹنوں کو موڑ کر کرسی پر بیٹھنے کے انداز میں نیچے آئیں اور پھر سیدھے کھڑے ہوں۔',
-  },
-  {
-    exercise_id: 8,
-    name: 'Seated Knee Flexion/Extension',
-    name_ur: 'بیٹھ کر گھٹنا سیدھا کرنا اور موڑنا (نی ایکسٹینشن)',
-    target_area: 'Hip and lower limb',
-    typical_context:
-      'Knee osteoarthritis; knee stiffness; recovery after knee replacement',
-    candidate_dataset: '3D-HPE',
-    capture_view: 'Side view',
-    recommended_camera_setup:
-      'Side view for project recordings; keep hip, knee and ankle visible.',
-    required_joints: [
-      'left_hip',
-      'left_knee',
-      'left_ankle',
-    ],
-    default_target_range: 170,
-    default_sets: 3,
-    default_reps: 12,
-    instructions_en: 'Sit upright on a stable chair and extend your lower leg forward until the knee is nearly straight.',
-    instructions_ur: 'کرسی پر سیدھے بیٹھیں اور ٹانگ کو سامنے سیدھا پھیلائیں پھر آرام سے واپس موڑیں۔',
   },
   {
     exercise_id: 9,
@@ -227,11 +208,16 @@ export const APPROVED_12_EXERCISES: ExerciseDefinition[] = [
       'left_ankle',
       'right_ankle',
     ],
-    default_target_range: 90,
+    default_target_range: 95,
+    min_target_angle: 30,
+    max_target_angle: 115,
+    anatomical_angle_definition:
+      'Front-leg knee flexion excursion angle from standing neutral (0° straight, 90°–95° standard lunge depth).',
+    supports_side_selection: true,
     default_sets: 2,
     default_reps: 8,
-    instructions_en: 'Step one foot forward and lower your body until both knees bend toward 90 degrees.',
-    instructions_ur: 'ایک پاؤں آگے بڑھائیں اور دونوں گھٹنوں کو 90 درجے پر موڑتے ہوئے نیچے آئیں۔',
+    instructions_en: 'Step one foot forward and lower your body until both knees bend comfortably toward target depth.',
+    instructions_ur: 'ایک پاؤں آگے بڑھائیں اور دونوں گھٹنوں کو ہدف زاویے تک موڑتے ہوئے نیچے آئیں۔',
   },
   {
     exercise_id: 10,
@@ -251,55 +237,72 @@ export const APPROVED_12_EXERCISES: ExerciseDefinition[] = [
       'left_ankle',
     ],
     default_target_range: 60,
+    min_target_angle: 20,
+    max_target_angle: 90,
+    anatomical_angle_definition:
+      'Sagittal-plane trunk/lumbar flexion excursion angle from upright neutral (or supine knee-to-chest lumbar flexion).',
+    supports_side_selection: false,
     default_sets: 2,
     default_reps: 10,
     instructions_en: 'Stand sideways to camera, gently bend forward at the hips and lower back within comfortable range.',
     instructions_ur: 'کیمرے کے سائیڈ پر کھڑے ہوں اور کمر کو آرام دہ حد تک آگے کی طرف جھکائیں۔',
   },
-  {
-    exercise_id: 11,
-    name: 'Trunk Lateral Bending',
-    name_ur: 'دھڑ کا سائیڈ پر جھکاؤ (ٹرنک لیٹرل بینڈنگ)',
-    target_area: 'Back and trunk',
-    typical_context:
-      'Low back pain; trunk stiffness; restricted side-bending',
-    candidate_dataset: 'KIMORE [20]',
-    capture_view: 'Frontal',
-    recommended_camera_setup:
-      'Frontal; keep shoulders, pelvis and both sides of trunk visible.',
-    required_joints: [
-      'left_shoulder',
-      'right_shoulder',
-      'left_hip',
-      'right_hip',
-    ],
-    default_target_range: 30,
-    default_sets: 2,
-    default_reps: 10,
-    instructions_en: 'Stand facing camera with hands at your sides, gently bend your trunk directly to one side.',
-    instructions_ur: 'کیمرے کے سامنے کھڑے ہوں اور دھڑ کو آہستہ سے ایک طرف جھکائیں، آگے مت جھکیں۔',
-  },
-  {
-    exercise_id: 12,
-    name: 'Trunk Rotation',
-    name_ur: 'دھڑ کی گردش (ٹرنک روٹیشن)',
-    target_area: 'Back and trunk',
-    typical_context:
-      'Low back pain; thoracolumbar stiffness; restricted trunk rotation',
-    candidate_dataset: 'KIMORE [20]',
-    capture_view: 'Frontal or slight oblique',
-    recommended_camera_setup:
-      'Frontal or slight oblique; include shoulders and pelvis.',
-    required_joints: [
-      'left_shoulder',
-      'right_shoulder',
-      'left_hip',
-      'right_hip',
-    ],
-    default_target_range: 40,
-    default_sets: 2,
-    default_reps: 10,
-    instructions_en: 'Stand with arms crossed on your chest and smoothly rotate your upper body while keeping hips forward.',
-    instructions_ur: 'بازو سینے پر باندھ کر دھڑ کو گھمائیں جبکہ کولہے سامنے کی طرف سیدھے رہیں۔',
-  },
 ];
+
+export const SUPPORTED_EXERCISE_IDS = SUPPORTED_8_EXERCISES.map((ex) => ex.exercise_id);
+
+export function getSupportedExerciseById(exerciseId: number): ExerciseDefinition | undefined {
+  return SUPPORTED_8_EXERCISES.find((ex) => ex.exercise_id === exerciseId);
+}
+
+export interface TargetAngleValidationResult {
+  valid: boolean;
+  value?: number;
+  error?: string;
+}
+
+export function validateTargetAngle(
+  exerciseId: number,
+  rawValue: number | string | null | undefined
+): TargetAngleValidationResult {
+  const ex = getSupportedExerciseById(exerciseId);
+  if (!ex) {
+    return {
+      valid: false,
+      error: `Exercise #${exerciseId} is not one of the 8 supported exercises.`,
+    };
+  }
+
+  if (rawValue === null || rawValue === undefined || String(rawValue).trim() === '') {
+    return {
+      valid: false,
+      error: `Enter a target angle between ${ex.min_target_angle}° and ${ex.max_target_angle}°.`,
+    };
+  }
+
+  const numeric = typeof rawValue === 'number' ? rawValue : Number(String(rawValue).trim());
+  if (!Number.isFinite(numeric)) {
+    return {
+      valid: false,
+      error: 'Target angle must be a valid number in degrees.',
+    };
+  }
+
+  if (numeric < ex.min_target_angle || numeric > ex.max_target_angle) {
+    return {
+      valid: false,
+      error: `Target angle for ${ex.name} must be between ${ex.min_target_angle}° and ${ex.max_target_angle}°.`,
+    };
+  }
+
+  return {
+    valid: true,
+    value: Math.round(numeric * 10) / 10,
+  };
+}
+
+export function isTargetAngleCustomized(exerciseId: number, targetAngle: number): boolean {
+  const ex = getSupportedExerciseById(exerciseId);
+  if (!ex || !Number.isFinite(targetAngle)) return false;
+  return Math.abs(targetAngle - ex.default_target_range) > 1e-6;
+}

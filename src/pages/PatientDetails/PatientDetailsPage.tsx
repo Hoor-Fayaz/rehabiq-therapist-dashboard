@@ -9,11 +9,20 @@ import {
   Sparkles,
   ShieldCheck,
   Calendar,
+  SlidersHorizontal,
+  RotateCcw,
+  Check,
+  AlertCircle,
 } from 'lucide-react';
 import { Card } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { Sparkline } from '../../components/common/Sparkline';
+import {
+  getSupportedExerciseById,
+  isTargetAngleCustomized,
+  validateTargetAngle,
+} from '../../constants/exercises';
 import { patientService } from '../../services/patientService';
 import { exerciseService } from '../../services/exerciseService';
 import { sessionService } from '../../services/sessionService';
@@ -27,6 +36,11 @@ export const PatientDetailsPage: React.FC = () => {
   const [sessions, setSessions] = useState<ExerciseSession[]>([]);
   const [activeTab, setActiveTab] = useState<'assignments' | 'sessions' | 'overview'>('assignments');
   const [loading, setLoading] = useState(true);
+  const [editingAssignmentId, setEditingAssignmentId] = useState<string | null>(null);
+  const [editAngleValue, setEditAngleValue] = useState<string>('');
+  const [editAngleError, setEditAngleError] = useState<string | null>(null);
+  const [savingAssignmentId, setSavingAssignmentId] = useState<string | null>(null);
+  const [feedbackNotice, setFeedbackNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   useEffect(() => {
     if (id) {
@@ -57,7 +71,39 @@ export const PatientDetailsPage: React.FC = () => {
         prev.map((a) => (a.assignment_id === updated.assignment_id ? updated : a))
       );
     } catch (err) {
-      alert('Failed to update assignment lock state: ' + err);
+      setFeedbackNotice({
+        type: 'error',
+        message: `Failed to update assignment lock state: ${err instanceof Error ? err.message : String(err)}`,
+      });
+    }
+  };
+
+  const handleSaveTargetAngle = async (assign: ExerciseAssignment) => {
+    if (!id) return;
+    const check = validateTargetAngle(assign.exercise_id, editAngleValue);
+    if (!check.valid || check.value === undefined) {
+      setEditAngleError(check.error || 'Invalid target angle.');
+      return;
+    }
+    setSavingAssignmentId(assign.assignment_id);
+    setEditAngleError(null);
+    try {
+      await exerciseService.updateTargetAngle(id, assign.assignment_id, assign.exercise_id, check.value);
+      const refreshed = await exerciseService.getAssignmentsForPatient(id);
+      setAssignments(refreshed);
+      setEditingAssignmentId(null);
+      setEditAngleValue('');
+      setFeedbackNotice({
+        type: 'success',
+        message: `Updated "${assign.exercise_name}" target angle to ${check.value}°.`,
+      });
+      setTimeout(() => setFeedbackNotice(null), 5000);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setEditAngleError(msg);
+      setFeedbackNotice({ type: 'error', message: `Failed to save target angle: ${msg}` });
+    } finally {
+      setSavingAssignmentId(null);
     }
   };
 
@@ -191,58 +237,173 @@ export const PatientDetailsPage: React.FC = () => {
               variant="primary"
               size="sm"
               icon={<Dumbbell className="w-3.5 h-3.5" />}
-              onClick={() => navigate('/assignments')}
+              onClick={() => navigate(`/assignments?patientId=${patient.patient_id}`)}
             >
               Assign New Exercise
             </Button>
           </div>
 
+          {feedbackNotice && (
+            <div
+              role="status"
+              className={`p-3 rounded-xl border flex items-center gap-2 text-xs font-semibold ${
+                feedbackNotice.type === 'success'
+                  ? 'bg-[#E5F2EC] border-[#C8E4D5] text-[#2E6F4E]'
+                  : 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+              }`}
+            >
+              {feedbackNotice.type === 'success' ? (
+                <Check className="w-4 h-4 shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0" />
+              )}
+              <span>{feedbackNotice.message}</span>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {assignments.map((assign) => (
-              <Card key={assign.assignment_id} className="space-y-3.5">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <span className="text-[10px] font-semibold uppercase text-[#78857D] tracking-wider">
-                      Exercise #{assign.exercise_id}
+            {assignments.map((assign) => {
+              const exDef = getSupportedExerciseById(assign.exercise_id);
+              const defaultAngle = assign.default_target_angle ?? exDef?.default_target_range ?? assign.target_range;
+              const minAngle = assign.min_target_angle ?? exDef?.min_target_angle ?? 15;
+              const maxAngle = assign.max_target_angle ?? exDef?.max_target_angle ?? 180;
+              const isCustomized =
+                assign.is_target_customized ?? isTargetAngleCustomized(assign.exercise_id, assign.target_range);
+              const isEditing = editingAssignmentId === assign.assignment_id;
+
+              return (
+                <Card key={assign.assignment_id} className="space-y-3.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <span className="text-[10px] font-semibold uppercase text-[#78857D] tracking-wider">
+                        Exercise #{assign.exercise_id}
+                      </span>
+                      <h4 className="text-sm font-bold text-[#18221D]">{assign.exercise_name}</h4>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Badge variant={isCustomized ? 'warning' : 'info'}>
+                        {isCustomized ? 'Customized' : 'Default'}
+                      </Badge>
+                      <Badge variant={assign.status === 'unlocked' ? 'success' : 'neutral'}>
+                        {assign.status === 'unlocked' ? 'Unlocked in App' : 'Locked'}
+                      </Badge>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 bg-[#F7F6F2] p-2.5 rounded-xl text-center text-xs">
+                    <div>
+                      <span className="block text-[10px] text-[#78857D]">Target Angle</span>
+                      <span className="font-bold text-[#18221D]">{assign.target_range}°</span>
+                      <span className="block text-[10px] text-[#78857D]">Default {defaultAngle}°</span>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] text-[#78857D]">Prescription</span>
+                      <span className="font-bold text-[#18221D]">{assign.prescribed_sets} sets × {assign.prescribed_reps}</span>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] text-[#78857D]">Completed</span>
+                      <span className="font-bold text-[#18221D]">{assign.completed_sessions_count} sessions</span>
+                    </div>
+                  </div>
+
+                  {isEditing && (
+                    <div className="p-3 rounded-xl bg-[#FAF9F5] border border-[#E4E2DC] space-y-2">
+                      <label className="block text-[11px] font-semibold text-[#18221D]">
+                        Edit Target Angle (degrees)
+                        <div className="mt-1 flex items-center gap-2">
+                          <input
+                            type="number"
+                            step="1"
+                            min={minAngle}
+                            max={maxAngle}
+                            aria-label={`Edit target angle for ${assign.exercise_name}`}
+                            value={editAngleValue}
+                            onChange={(e) => {
+                              const next = e.target.value;
+                              setEditAngleValue(next);
+                              const res = validateTargetAngle(assign.exercise_id, next);
+                              setEditAngleError(res.valid ? null : res.error || 'Invalid target angle');
+                            }}
+                            className="w-full rounded-lg border border-[#C8D5CE] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#18221D]"
+                          />
+                          <span className="text-xs font-bold text-[#526058]">°</span>
+                        </div>
+                      </label>
+                      <div className="flex items-center justify-between text-[10px] text-[#78857D]">
+                        <span>Allowed: {minAngle}° – {maxAngle}°</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditAngleValue(String(defaultAngle));
+                            setEditAngleError(null);
+                          }}
+                          className="inline-flex items-center gap-1 text-[#244435] font-semibold hover:underline"
+                        >
+                          <RotateCcw className="w-3 h-3" />
+                          Reset to {defaultAngle}°
+                        </button>
+                      </div>
+                      {editAngleError && (
+                        <p role="alert" className="text-[11px] font-medium text-[#B91C1C]">
+                          {editAngleError}
+                        </p>
+                      )}
+                      <div className="flex items-center gap-2 pt-1">
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          disabled={Boolean(editAngleError) || savingAssignmentId === assign.assignment_id}
+                          onClick={() => handleSaveTargetAngle(assign)}
+                        >
+                          {savingAssignmentId === assign.assignment_id ? 'Saving...' : 'Save Angle'}
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setEditingAssignmentId(null);
+                            setEditAngleError(null);
+                          }}
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <span className="text-[11px] text-[#78857D] flex items-center gap-1">
+                      <ShieldCheck className="w-3 h-3 text-[#5E8370]" />
+                      Backend Enforced
                     </span>
-                    <h4 className="text-sm font-bold text-[#18221D]">{assign.exercise_name}</h4>
+                    <div className="flex items-center gap-2">
+                      {!isEditing && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          icon={<SlidersHorizontal className="w-3.5 h-3.5" />}
+                          onClick={() => {
+                            setEditingAssignmentId(assign.assignment_id);
+                            setEditAngleValue(String(assign.target_range));
+                            setEditAngleError(null);
+                          }}
+                        >
+                          Edit Target Angle
+                        </Button>
+                      )}
+                      <Button
+                        variant={assign.status === 'unlocked' ? 'danger' : 'secondary'}
+                        size="sm"
+                        icon={assign.status === 'unlocked' ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
+                        onClick={() => handleToggleLock(assign.assignment_id)}
+                      >
+                        {assign.status === 'unlocked' ? 'Lock Exercise' : 'Unlock for Patient'}
+                      </Button>
+                    </div>
                   </div>
-                  <Badge variant={assign.status === 'unlocked' ? 'success' : 'neutral'}>
-                    {assign.status === 'unlocked' ? 'Unlocked in App' : 'Locked'}
-                  </Badge>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2 bg-[#F7F6F2] p-2.5 rounded-xl text-center text-xs">
-                  <div>
-                    <span className="block text-[10px] text-[#78857D]">Target Range</span>
-                    <span className="font-bold text-[#18221D]">{assign.target_range}°</span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] text-[#78857D]">Prescription</span>
-                    <span className="font-bold text-[#18221D]">{assign.prescribed_sets} sets × {assign.prescribed_reps}</span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] text-[#78857D]">Completed</span>
-                    <span className="font-bold text-[#18221D]">{assign.completed_sessions_count} sessions</span>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between pt-1">
-                  <span className="text-[11px] text-[#78857D] flex items-center gap-1">
-                    <ShieldCheck className="w-3 h-3 text-[#5E8370]" />
-                    Backend Enforced
-                  </span>
-                  <Button
-                    variant={assign.status === 'unlocked' ? 'danger' : 'secondary'}
-                    size="sm"
-                    icon={assign.status === 'unlocked' ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
-                    onClick={() => handleToggleLock(assign.assignment_id)}
-                  >
-                    {assign.status === 'unlocked' ? 'Lock Exercise' : 'Unlock for Patient'}
-                  </Button>
-                </div>
-              </Card>
-            ))}
+                </Card>
+              );
+            })}
           </div>
         </div>
       )}

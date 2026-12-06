@@ -1,20 +1,49 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Download } from 'lucide-react';
 import { Card } from '../../components/common/Card';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
-import { MOCK_PATIENTS, MOCK_SESSIONS } from '../../services/mock/mockData';
+import { patientService } from '../../services/patientService';
 import { sessionService } from '../../services/sessionService';
+import { useAuth } from '../../context/AuthContext';
+import { Patient, ExerciseSession } from '../../types';
 
 export const ReportsPage: React.FC = () => {
-  const [selectedPatientId, setSelectedPatientId] = useState('patient-ayesha-01');
+  const { user } = useAuth();
+  const [patients, setPatients] = useState<Patient[]>([]);
+  const [selectedPatientId, setSelectedPatientId] = useState('');
+  const [patientSessions, setPatientSessions] = useState<ExerciseSession[]>([]);
+  const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
 
-  const patient = MOCK_PATIENTS.find((p) => p.patient_id === selectedPatientId) || MOCK_PATIENTS[0];
-  const patientSessions = MOCK_SESSIONS.filter((s) => s.patient_id === patient.patient_id);
+  useEffect(() => {
+    const loadPatients = async () => {
+      try {
+        const list = await patientService.getPatients();
+        setPatients(list);
+        if (list.length > 0) {
+          setSelectedPatientId(list[0].patient_id);
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadPatients();
+  }, []);
+
+  useEffect(() => {
+    if (!selectedPatientId) return;
+    sessionService.getSessions(selectedPatientId).then(setPatientSessions).catch(() => setPatientSessions([]));
+  }, [selectedPatientId]);
+
+  const patient = patients.find((p) => p.patient_id === selectedPatientId) || patients[0];
 
   const handleGeneratePdf = async () => {
-    const targetSessionId = patientSessions[0]?.session_id || 'sess-01';
+    const targetSessionId = patientSessions[0]?.session_id;
+    if (!targetSessionId) {
+      alert('No completed sessions available for PDF export.');
+      return;
+    }
     setDownloading(true);
     try {
       const blob = await sessionService.downloadSessionPdf(targetSessionId);
@@ -33,6 +62,14 @@ export const ReportsPage: React.FC = () => {
     }
   };
 
+  if (loading) {
+    return <div className="py-12 text-center text-xs text-[#78857D]">Loading clinical reports...</div>;
+  }
+
+  if (!patient) {
+    return <div className="py-12 text-center text-xs text-[#78857D]">No assigned patients available for reporting.</div>;
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -49,7 +86,7 @@ export const ReportsPage: React.FC = () => {
             onChange={(e) => setSelectedPatientId(e.target.value)}
             className="text-xs font-semibold text-[#18221D] bg-white border border-[#E4E2DC] px-3 py-2 rounded-xl outline-none"
           >
-            {MOCK_PATIENTS.map((p) => (
+            {patients.map((p) => (
               <option key={p.patient_id} value={p.patient_id}>
                 {p.full_name} ({p.condition})
               </option>
@@ -97,8 +134,8 @@ export const ReportsPage: React.FC = () => {
           </div>
           <div className="space-y-1">
             <span className="text-[10px] font-bold uppercase text-[#78857D] tracking-wider block">Supervising Clinician</span>
-            <p className="font-bold text-sm text-[#18221D]">Dr. Sana Khan</p>
-            <p className="text-[#526058]">COMSATS Tele-Rehab Clinic, Abbottabad</p>
+            <p className="font-bold text-sm text-[#18221D]">{user?.full_name || 'Dr. Sana Khan'}</p>
+            <p className="text-[#526058]">{user?.organization || 'COMSATS Tele-Rehab Clinic, Abbottabad'}</p>
             <p className="text-[#526058]">Role: Registered Physiotherapist</p>
           </div>
         </div>
@@ -145,7 +182,9 @@ export const ReportsPage: React.FC = () => {
                   <td className="py-3 font-medium text-[#18221D]">{new Date(s.started_at).toLocaleDateString()}</td>
                   <td className="py-3 font-semibold text-[#244435]">{s.exercise_name}</td>
                   <td className="py-3">{s.rep_count} reps ({s.sets_completed} sets)</td>
-                  <td className="py-3 font-bold">{s.mean_form_score}/100</td>
+                  <td className="py-3 font-bold">
+                    {s.mean_form_score !== null && s.mean_form_score !== undefined ? `${s.mean_form_score}/100` : 'N/A'}
+                  </td>
                   <td className="py-3">
                     <Badge variant={s.sharing_mode === 'video' ? 'info' : 'neutral'}>
                       {s.sharing_mode === 'video' ? 'Video Consented' : 'Report-Only'}

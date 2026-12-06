@@ -4,8 +4,20 @@
  * Toggleable via VITE_USE_MOCK in .env.
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
+const RAW_API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1').replace(/\/+$/, '');
+const API_ORIGIN = RAW_API_BASE_URL.replace(/\/api\/v1$/, '');
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false';
+
+export function resolveApiUrl(endpoint: string): string {
+  if (/^https?:\/\//i.test(endpoint)) {
+    return endpoint;
+  }
+  const normalizedPath = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  if (normalizedPath.startsWith('/api/v1')) {
+    return `${API_ORIGIN}${normalizedPath}`;
+  }
+  return `${RAW_API_BASE_URL}${normalizedPath}`;
+}
 
 class ApiClient {
   private token: string | null = null;
@@ -46,7 +58,7 @@ class ApiClient {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const response = await fetch(resolveApiUrl(endpoint), {
       ...options,
       headers,
     });
@@ -75,7 +87,7 @@ class ApiClient {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const response = await fetch(resolveApiUrl(endpoint), {
       ...options,
       headers,
     });

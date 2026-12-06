@@ -1,44 +1,52 @@
 import { describe, it, expect } from 'vitest';
-import { APPROVED_12_EXERCISES } from '../constants/exercises';
+import {
+  SUPPORTED_8_EXERCISES,
+  SUPPORTED_EXERCISE_IDS,
+  getSupportedExerciseById,
+} from '../constants/exercises';
 
-describe('Exercise Library Shortlist Verification (Table 7.1, Proposal Page 8)', () => {
-  it('contains exactly 12 approved exercises', () => {
-    expect(APPROVED_12_EXERCISES.length).toBe(12);
+describe('Supported 8-Exercise Library Verification', () => {
+  it('contains strictly the 8 supported exercises and excludes the 4 removed exercises', () => {
+    expect(SUPPORTED_8_EXERCISES.length).toBe(8);
+    expect(SUPPORTED_EXERCISE_IDS).toEqual([1, 2, 3, 5, 6, 7, 9, 10]);
+
+    // Ensure the 4 removed exercises are never present
+    for (const removedId of [4, 8, 11, 12]) {
+      expect(getSupportedExerciseById(removedId)).toBeUndefined();
+    }
   });
 
-  it('matches all 12 proposal exercise IDs and names strictly', () => {
+  it('defines exercise-specific anatomical definitions, defaults, and clinical limits', () => {
     const expectedNames = [
       'Shoulder Abduction',
       'Shoulder External Rotation',
       'Shoulder Circumduction',
-      'Arm Raising',
       'Hip Flexion',
       'Leg Abduction',
       'Squat',
-      'Seated Knee Flexion/Extension',
       'Forward Lunge',
       'Lumbar Flexion',
-      'Trunk Lateral Bending',
-      'Trunk Rotation',
     ];
 
-    APPROVED_12_EXERCISES.forEach((ex, idx) => {
-      expect(ex.exercise_id).toBe(idx + 1);
+    SUPPORTED_8_EXERCISES.forEach((ex, idx) => {
       expect(ex.name).toBe(expectedNames[idx]);
       expect(ex.required_joints.length).toBeGreaterThan(0);
-      expect(ex.default_target_range).toBeGreaterThan(0);
+      expect(ex.min_target_angle).toBeGreaterThan(0);
+      expect(ex.default_target_range).toBeGreaterThanOrEqual(ex.min_target_angle);
+      expect(ex.default_target_range).toBeLessThanOrEqual(ex.max_target_angle);
+      expect(ex.anatomical_angle_definition.length).toBeGreaterThan(15);
       expect(ex.instructions_en).toBeTruthy();
       expect(ex.instructions_ur).toBeTruthy();
     });
   });
 
-  it('is distributed across the 3 approved anatomical domains', () => {
-    const shoulderExs = APPROVED_12_EXERCISES.filter((e) => e.target_area === 'Shoulder and upper body');
-    const hipExs = APPROVED_12_EXERCISES.filter((e) => e.target_area === 'Hip and lower limb');
-    const backExs = APPROVED_12_EXERCISES.filter((e) => e.target_area === 'Back and trunk');
+  it('is distributed across the 3 anatomical domains', () => {
+    const shoulderExs = SUPPORTED_8_EXERCISES.filter((e) => e.target_area === 'Shoulder and upper body');
+    const hipExs = SUPPORTED_8_EXERCISES.filter((e) => e.target_area === 'Hip and lower limb');
+    const backExs = SUPPORTED_8_EXERCISES.filter((e) => e.target_area === 'Back and trunk');
 
-    expect(shoulderExs.length).toBe(4);
-    expect(hipExs.length).toBe(5);
-    expect(backExs.length).toBe(3);
+    expect(shoulderExs.length).toBe(3);
+    expect(hipExs.length).toBe(4);
+    expect(backExs.length).toBe(1);
   });
 });

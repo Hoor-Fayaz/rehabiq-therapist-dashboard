@@ -6,7 +6,7 @@ import { Button } from '../../components/common/Button';
 
 export const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('sana.khan@rehabiq.pk');
-  const [password, setPassword] = useState('••••••••••••');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
